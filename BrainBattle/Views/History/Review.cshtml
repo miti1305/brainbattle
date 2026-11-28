@@ -1,0 +1,44 @@
+@* F5 (Abrar): question-by-question review of one finished match. *@
+@model MatchReviewViewModel
+@{ ViewData["Title"] = "Match review"; }
+<div class="container py-4" style="max-width: 800px">
+    <a href="/history">← Back to history</a>
+    <h2 class="mt-2">Match review</h2>
+    <p class="text-muted">@Model.Mode · @Model.Category · @HtmlExtensions.Local(Model.FinishedAt)</p>
+    <table class="table table-sm mb-4">
+        <thead><tr><th>Player</th><th>Score</th><th>Correct</th><th>Result</th></tr></thead>
+        <tbody>
+            @foreach (var p in Model.Players)
+            {
+                <tr><td>@p.Username</td><td>@p.Score</td><td>@p.CorrectCount</td><td>@p.Result</td></tr>
+            }
+        </tbody>
+    </table>
+    @for (var i = 0; i < Model.Questions.Count; i++)
+    {
+        var q = Model.Questions[i];
+        <div class="card mb-3 border-@(q.IsCorrect ? "success" : "danger")">
+            <div class="card-body">
+                <h6>@("Q" + (i + 1) + ".") @q.Text</h6>
+                <ul class="list-unstyled mb-2">
+                    @for (var j = 0; j < q.Options.Count; j++)
+                    {
+                        var css = j == q.CorrectIndex ? "text-success fw-bold" : j == q.MyChoice ? "text-danger" : "";
+                        <li class="@css">
+                            @((char)('A' + j)). @q.Options[j]
+                            @if (j == q.CorrectIndex) { <text> ✓</text> }
+                            @if (j == q.MyChoice && j != q.CorrectIndex) { <text> (your answer)</text> }
+                        </li>
+                    }
+                </ul>
+                <small class="text-muted">
+                    @(q.MyChoice == null ? "Not answered" : $"{q.Points} points · {(q.TimeMs ?? 0) / 1000.0:0.0}s")
+                </small>
+                @if (!string.IsNullOrEmpty(q.Explanation))
+                {
+                    <div class="small mt-1">@q.Explanation</div>
+                }
+            </div>
+        </div>
+    }
+</div>

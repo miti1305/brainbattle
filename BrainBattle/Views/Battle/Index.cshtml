@@ -1,0 +1,28 @@
+@* F1 (Abrar): my active battles + how to start one. *@
+@model BattleIndexViewModel
+@{ ViewData["Title"] = "Quiz Battle"; }
+<div class="container py-4">
+    <h2>Quiz Battle</h2>
+    <p class="text-muted">Answer the same questions as your opponents in real time. Faster correct answers earn bonus points.</p>
+    <div class="d-flex gap-2 mb-4">
+        <a class="btn btn-primary" href="/ranked">Find a ranked opponent</a>
+        <a class="btn btn-outline-primary" href="/rooms">Play with friends (private room)</a>
+    </div>
+    <h5>Your active matches</h5>
+    @if (Model.Matches.Count == 0)
+    {
+        <p class="text-muted">No active matches.</p>
+    }
+    else
+    {
+        <ul class="list-group">
+            @foreach (var m in Model.Matches)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>@m.Mode · @(string.Join(" vs ", m.Players.Select(p => p.Username))) · @m.Status</span>
+                    <a href="/battle/@m.Id">Open</a>
+                </li>
+            }
+        </ul>
+    }
+</div>
