@@ -1,0 +1,37 @@
+@* F10 (Farin): add, rename, reorder and delete categories. *@
+@model AdminCategoriesViewModel
+@{ ViewData["Title"] = "Categories"; }
+<div class="container py-4">
+    <partial name="_Tabs.cshtml" model="@("categories")" />
+    <form class="row g-2 mb-3" method="post" action="/admin/content/categories" asp-antiforgery="true">
+        <div class="col-md-5"><input class="form-control" name="name" placeholder="New category name" required /></div>
+        <div class="col-md-3"><input class="form-control" name="icon" placeholder="Icon (emoji)" /></div>
+        <div class="col-md-2"><input type="number" class="form-control" name="order" title="Order" value="0" /></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Add</button></div>
+    </form>
+    <table class="table align-middle">
+        <thead><tr><th>Order</th><th>Icon</th><th>Name</th><th>Quizzes</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                var c = row.Category;
+                var formId = "cat-" + c.Id;
+                <tr>
+                    <td style="width: 90px"><input type="number" class="form-control form-control-sm" name="order" value="@c.Order" form="@formId" /></td>
+                    <td style="width: 90px"><input class="form-control form-control-sm" name="icon" value="@c.Icon" form="@formId" /></td>
+                    <td><input class="form-control form-control-sm" name="name" value="@c.Name" form="@formId" required /></td>
+                    <td>@row.QuizCount</td>
+                    <td class="text-end text-nowrap">
+                        <form id="@formId" method="post" action="/admin/content/categories/@c.Id" asp-antiforgery="true" class="d-inline">
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                        </form>
+                        <form method="post" action="/admin/content/categories/@c.Id/delete" asp-antiforgery="true" class="d-inline" data-confirm="Delete this category?">
+                            <button class="btn btn-sm btn-outline-danger" type="submit" disabled="@(row.QuizCount > 0)">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="small text-muted">Change a row and press Save. Categories that contain quizzes cannot be deleted.</p>
+</div>

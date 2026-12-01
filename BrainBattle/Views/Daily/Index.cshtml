@@ -1,0 +1,58 @@
+@* F7 (Farin): today's challenge, my streak and today's ranking.
+   wwwroot/js/daily.js starts the attempt and shows the board (wwwroot/js/puzzle-board.js, F6). *@
+@model DailyViewModel
+@{ ViewData["Title"] = "Daily Challenge"; }
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <h2 class="mb-0">Daily Challenge</h2>
+            <p class="text-muted">@Model.Date · <span class="text-capitalize">@Model.Type</span> · @Model.Difficulty · @Model.SolvedCount solved today</p>
+        </div>
+        <div class="card text-center px-4 py-2">
+            <div class="fs-4 fw-bold">@Model.StreakCurrent 🔥</div>
+            <small class="text-muted">day streak (best @Model.StreakBest)</small>
+        </div>
+    </div>
+    <div id="daily-error" class="alert alert-danger d-none"></div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+            <div id="daily-board"></div>
+            @if (Model.Done)
+            {
+                <div class="alert alert-success">
+                    @(Model.Attempt.Solved ? $"You solved today's challenge with {Model.Attempt.Score} points!" : "You played today.") Come back tomorrow for a new one.
+                </div>
+            }
+            else
+            {
+                <div class="card card-body text-center" id="daily-start-card">
+                    <p>Everyone gets the same puzzle today. You have <strong>one attempt</strong> — your progress is saved if you leave.</p>
+                    <button class="btn btn-primary btn-lg mx-auto" type="button" id="daily-start">@(Model.Attempt != null ? "Continue" : "Start") today's challenge</button>
+                </div>
+            }
+        </div>
+        <div class="col-lg-4">
+            <h5>Today's ranking</h5>
+            <table class="table table-sm">
+                <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Time</th></tr></thead>
+                <tbody>
+                    @if (Model.Ranking.Count == 0)
+                    {
+                        <tr><td colspan="4" class="text-muted">No one has solved it yet.</td></tr>
+                    }
+                    @foreach (var e in Model.Ranking)
+                    {
+                        <tr class="@(e.IsMe ? "table-primary" : "")">
+                            <td>@e.Rank</td><td>@e.Username</td><td>@e.Score</td><td>@(e.Seconds / 60)m @(e.Seconds % 60)s</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/puzzle-board.js" asp-append-version="true"></script>
+    <script src="~/js/daily.js" asp-append-version="true"></script>
+}
