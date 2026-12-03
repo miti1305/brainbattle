@@ -1,0 +1,137 @@
+@* F11 (Mim): one tournament - registration, standings, bracket and playing matches.
+   wwwroot/js/tournaments.js shows a message when the opponent starts our match. *@
+@model TournamentDetailsViewModel
+@{
+    ViewData["Title"] = Model.Tournament.Name;
+    var t = Model.Tournament;
+}
+<div class="container py-4">
+    <a href="/tournaments">← All tournaments</a>
+    <div class="d-flex justify-content-between align-items-start mt-2">
+        <div>
+            <h2 class="mb-0">@t.Name</h2>
+            <p class="text-muted mb-1">@TournamentText.FormatName(t.Format) · @(Model.CategoryName ?? "Mixed") · organised by @Model.OrganizerName</p>
+            <span class="badge bg-@TournamentText.StatusColor(t.Status)">@t.Status</span>
+        </div>
+        @if (Model.ChampionName != null)
+        {
+            <div class="alert alert-success mb-0">🏆 Champion: <strong>@Model.ChampionName</strong></div>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(t.Description))
+    {
+        <p class="mt-3">@t.Description</p>
+    }
+    <div id="tournament-notice" class="alert alert-info mt-3 d-none"></div>
+
+    @if (t.Status == "registration")
+    {
+        <div class="card card-body my-3">
+            <p class="mb-2">Registration closes @HtmlExtensions.Local(t.RegDeadline) · @t.Participants.Count/@t.MaxPlayers players</p>
+            <div class="d-flex gap-2 flex-wrap">
+                @if (!Model.Registered)
+                {
+                    <form method="post" action="/tournaments/@t.Id/register" asp-antiforgery="true"><button class="btn btn-success" type="submit">Register</button></form>
+                }
+                else
+                {
+                    <form method="post" action="/tournaments/@t.Id/unregister" asp-antiforgery="true"><button class="btn btn-outline-secondary" type="submit">Leave</button></form>
+                }
+                @if (Model.IsOrganizer)
+                {
+                    <form method="post" action="/tournaments/@t.Id/start" asp-antiforgery="true"><button class="btn btn-primary" type="submit">Close registration &amp; generate bracket</button></form>
+                    <form method="post" action="/tournaments/@t.Id/cancel" asp-antiforgery="true" data-confirm="Cancel this tournament?"><button class="btn btn-outline-danger" type="submit">Cancel tournament</button></form>
+                }
+            </div>
+        </div>
+    }
+
+    <h5 class="mt-4">Players</h5>
+    <p>@(t.Participants.Count == 0 ? "Nobody yet" : string.Join(", ", t.Participants.Select(p => p.Username)))</p>
+
+    @if (Model.Standings != null)
+    {
+        <h5>Standings</h5>
+        <table class="table table-sm" style="max-width: 520px">
+            <thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead>
+            <tbody>
+                @for (var i = 0; i < Model.Standings.Count; i++)
+                {
+                    var s = Model.Standings[i];
+                    <tr><td>@(i + 1)</td><td>@s.Username</td><td>@s.Standing.Played</td><td>@s.Standing.Wins</td><td>@s.Standing.Draws</td><td>@s.Standing.Losses</td><td><strong>@s.Standing.Points</strong></td></tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    @if (Model.Matches.Count > 0)
+    {
+        <h5 class="mt-3">@(t.Format == "single" ? "Bracket" : "Matches")</h5>
+        <div class="d-flex gap-3 overflow-auto pb-2">
+            @foreach (var round in Model.Rounds)
+            {
+                <div style="min-width: 240px">
+                    <h6 class="text-muted">@Model.RoundName(round)</h6>
+                    @foreach (var row in Model.Matches.Where(x => x.Match.Round == round))
+                    {
+                        var m = row.Match;
+                        var mine = Model.IsMine(m);
+                        var open = t.Status == "ongoing" && (m.Status == "ready" || m.Status == "live");
+                        var deadlinePassed = row.Deadline != null && row.Deadline < DateTime.UtcNow;
+                        <div class="card mb-2 @(mine ? "border-primary" : "")">
+                            <div class="card-body p-2 small">
+                                <div class="d-flex justify-content-between @(m.Winner != null && m.Winner == m.PlayerA ? "fw-bold text-success" : "")">
+                                    <span>@(row.PlayerAName ?? "TBD")</span><span>@m.ScoreA</span>
+                                </div>
+                                <div class="d-flex justify-content-between @(m.Winner != null && m.Winner == m.PlayerB ? "fw-bold text-success" : "")">
+                                    <span>@(row.PlayerBName ?? (m.IsBye ? "bye" : "TBD"))</span><span>@m.ScoreB</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <span class="badge bg-light text-dark">@(m.IsBye ? "bye" : m.IsDraw ? "draw" : m.Status)</span>
+                                    @if (open && mine)
+                                    {
+                                        <form method="post" action="/tournaments/@t.Id/matches/@row.Index/play" asp-antiforgery="true">
+                                            <button class="btn btn-sm btn-primary py-0" type="submit">@(m.Status == "live" ? "Rejoin" : "Play")</button>
+                                        </form>
+                                    }
+                                </div>
+                                @if (open)
+                                {
+                                    <div class="mt-1">
+                                        @if (Model.IsOrganizer)
+                                        {
+                                            <div class="d-flex gap-1">
+                                                <form method="post" action="/tournaments/@t.Id/matches/@row.Index/walkover" asp-antiforgery="true">
+                                                    <input type="hidden" name="winnerId" value="@m.PlayerA" />
+                                                    <button class="btn btn-sm btn-outline-secondary py-0" type="submit">@row.PlayerAName wins</button>
+                                                </form>
+                                                <form method="post" action="/tournaments/@t.Id/matches/@row.Index/walkover" asp-antiforgery="true">
+                                                    <input type="hidden" name="winnerId" value="@m.PlayerB" />
+                                                    <button class="btn btn-sm btn-outline-secondary py-0" type="submit">@row.PlayerBName wins</button>
+                                                </form>
+                                            </div>
+                                        }
+                                        @if (!Model.IsOrganizer && mine && deadlinePassed)
+                                        {
+                                            <form method="post" action="/tournaments/@t.Id/matches/@row.Index/walkover" asp-antiforgery="true">
+                                                <button class="btn btn-sm btn-outline-warning py-0" type="submit">Claim no-show win</button>
+                                            </form>
+                                        }
+                                        @if (row.Deadline != null)
+                                        {
+                                            <div class="text-muted">Play by @HtmlExtensions.Local(row.Deadline)</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+@Html.JsonData("page-data", new { tournamentId = t.Id })
+@section Scripts {
+    <script src="~/js/tournaments.js" asp-append-version="true"></script>
+}

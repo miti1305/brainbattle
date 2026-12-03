@@ -1,0 +1,157 @@
+@* F12 (Mim): friends, requests, search/suggestions and blocked users. wwwroot/js/friends.js shows
+   live challenges and refreshes the online dots every 15 seconds. *@
+@model FriendsViewModel
+@{ ViewData["Title"] = "Friends"; }
+<div class="container py-4" style="max-width: 760px">
+    <h2>Friends</h2>
+    <div id="friend-challenge" class="alert alert-info d-none"></div>
+    <ul class="nav nav-tabs mb-3">
+        @foreach (var t in FriendsViewModel.Tabs)
+        {
+            <li class="nav-item">
+                <a class="nav-link text-capitalize @(Model.Tab == t ? "active" : "")" href="/friends?tab=@t">
+                    @t
+                    @if (t == "requests" && Model.Incoming.Count > 0)
+                    {
+                        <span class="badge bg-danger ms-1">@Model.Incoming.Count</span>
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+
+    @if (Model.Tab == "friends")
+    {
+        <ul class="list-group">
+            @if (Model.Friends.Count == 0)
+            {
+                <li class="list-group-item text-muted">No friends yet. Add some from the "add" tab.</li>
+            }
+            @foreach (var f in Model.Friends)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>
+                        <span class="d-inline-block rounded-circle me-2 bg-@(f.Online ? "success" : "secondary")" style="width: 10px; height: 10px" data-online-dot="@f.UserId"></span>
+                        @f.Username <small class="text-muted" data-online-text="@f.UserId">@(f.Online ? "online" : "offline")</small>
+                    </span>
+                    <span class="d-flex gap-1">
+                        <form method="post" action="/friends/challenge" asp-antiforgery="true">
+                            <input type="hidden" name="userId" value="@f.UserId" />
+                            <button class="btn btn-sm btn-primary" type="submit">Challenge</button>
+                        </form>
+                        <a class="btn btn-sm btn-outline-secondary" href="/analytics/@f.UserId">Stats</a>
+                        <form method="post" action="/friends/@f.UserId/remove" asp-antiforgery="true" data-confirm="Remove this friend?">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                        </form>
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Model.Tab == "requests")
+    {
+        <h6>Incoming</h6>
+        <ul class="list-group mb-3">
+            @if (Model.Incoming.Count == 0)
+            {
+                <li class="list-group-item text-muted">No requests.</li>
+            }
+            @foreach (var r in Model.Incoming)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    @r.Username
+                    <span class="d-flex gap-1">
+                        <form method="post" action="/friends/requests/@r.Id/accept" asp-antiforgery="true">
+                            <button class="btn btn-sm btn-success" type="submit">Accept</button>
+                        </form>
+                        <form method="post" action="/friends/requests/@r.Id/decline" asp-antiforgery="true">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">Decline</button>
+                        </form>
+                        <form method="post" action="/friends/block" asp-antiforgery="true">
+                            <input type="hidden" name="userId" value="@r.UserId" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Block</button>
+                        </form>
+                    </span>
+                </li>
+            }
+        </ul>
+        <h6>Sent</h6>
+        <ul class="list-group">
+            @if (Model.Outgoing.Count == 0)
+            {
+                <li class="list-group-item text-muted">No pending requests.</li>
+            }
+            @foreach (var r in Model.Outgoing)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    @r.Username
+                    <form method="post" action="/friends/requests/@r.Id/decline" asp-antiforgery="true">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Cancel</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Model.Tab == "add")
+    {
+        <form method="get" action="/friends" class="d-flex gap-2 mb-2">
+            <input type="hidden" name="tab" value="add" />
+            <input class="form-control" name="q" placeholder="Search by username (at least 2 letters)" value="@Model.Query" minlength="2" />
+            <button class="btn btn-outline-primary" type="submit">Search</button>
+        </form>
+        <ul class="list-group mb-4">
+            @if (!string.IsNullOrWhiteSpace(Model.Query) && Model.Results.Count == 0)
+            {
+                <li class="list-group-item text-muted">No users found.</li>
+            }
+            @foreach (var u in Model.Results)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    @u.Username
+                    <form method="post" action="/friends/requests" asp-antiforgery="true">
+                        <input type="hidden" name="username" value="@u.Username" />
+                        <button class="btn btn-sm btn-primary" type="submit">Add friend</button>
+                    </form>
+                </li>
+            }
+        </ul>
+        <h6>Suggestions</h6>
+        <ul class="list-group">
+            @foreach (var s in Model.Suggestions)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>@s.Username @if (s.MutualFriends > 0) { <small class="text-muted">· @s.MutualFriends mutual</small> }</span>
+                    <form method="post" action="/friends/requests" asp-antiforgery="true">
+                        <input type="hidden" name="username" value="@s.Username" />
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Add</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Model.Tab == "blocked")
+    {
+        <ul class="list-group">
+            @if (Model.Blocked.Count == 0)
+            {
+                <li class="list-group-item text-muted">You have not blocked anyone.</li>
+            }
+            @foreach (var b in Model.Blocked)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    @b.Username
+                    <form method="post" action="/friends/unblock" asp-antiforgery="true">
+                        <input type="hidden" name="userId" value="@b.UserId" />
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Unblock</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/friends.js" asp-append-version="true"></script>
+}

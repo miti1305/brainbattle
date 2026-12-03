@@ -1,0 +1,62 @@
+@* F15 (Mim): performance statistics with charts (Chart.js, drawn by wwwroot/js/analytics.js). *@
+@model AnalyticsViewModel
+@{ ViewData["Title"] = "Analytics"; }
+<div class="container py-4">
+    @if (Model.Error != null)
+    {
+        <div class="alert alert-warning">@Model.Error</div>
+    }
+    else
+    {
+        var t = Model.Stats.Totals;
+        <h2>@(Model.IsMe ? "My performance" : Model.Username + "'s statistics")</h2>
+        if (t.Played == 0)
+        {
+            <p class="text-muted">No finished matches yet. Play a few battles to see the statistics.</p>
+        }
+        else
+        {
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3"><div class="card text-center h-100"><div class="card-body py-3"><div class="fs-3 fw-bold">@t.Played</div><div class="small text-muted">Matches</div></div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center h-100"><div class="card-body py-3"><div class="fs-3 fw-bold">@(t.WinRate)%</div><div class="small text-muted">Win rate</div></div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center h-100"><div class="card-body py-3"><div class="fs-3 fw-bold">@(t.Accuracy)%</div><div class="small text-muted">Accuracy</div></div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center h-100"><div class="card-body py-3"><div class="fs-3 fw-bold" id="rating-value">-</div><div class="small text-muted">Rating</div></div></div></div>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="alert alert-success mb-0">💪 Strongest: <strong>@(Model.Stats.Strongest == null ? "not enough data" : $"{Model.Stats.Strongest.Category} ({Model.Stats.Strongest.Accuracy}%)")</strong></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="alert alert-warning mb-0">📚 Needs practice: <strong>@(Model.Stats.Weakest == null ? "not enough data" : $"{Model.Stats.Weakest.Category} ({Model.Stats.Weakest.Accuracy}%)")</strong></div>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <h6>Accuracy by category</h6>
+                    <canvas id="chart-categories"></canvas>
+                </div>
+                <div class="col-lg-6">
+                    <h6>Rating over time</h6>
+                    @if (Model.Stats.RatingHistory.Count == 0)
+                    {
+                        <p class="text-muted small">Play ranked matches to see the rating trend.</p>
+                    }
+                    else
+                    {
+                        <canvas id="chart-rating"></canvas>
+                    }
+                </div>
+                <div class="col-12">
+                    <h6>Last 10 matches (score)</h6>
+                    <canvas id="chart-recent" height="90"></canvas>
+                </div>
+            </div>
+            <div class="small text-muted mt-3">@t.Wins wins · @t.Losses losses · @t.Draws draws · @t.Forfeits forfeits · @t.Correct/@t.Answered correct answers</div>
+            @Html.JsonData("page-data", Model.Stats)
+        }
+    }
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <script src="~/js/analytics.js" asp-append-version="true"></script>
+}
