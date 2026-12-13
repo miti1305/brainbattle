@@ -1,0 +1,24 @@
+@* F4 (Abrar): create a private room or join one with a code. *@
+@model RoomsIndexViewModel
+@{ ViewData["Title"] = "Private Game Rooms"; }
+<div class="container py-4" style="max-width: 720px">
+    <h2>Private Game Rooms</h2>
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>Create a room</h5>
+            <form method="post" action="/rooms/create" asp-antiforgery="true">
+                <partial name="_SettingsFields.cshtml" model="new RoomSettingsFieldsModel(Model.Settings, Model.Categories)" />
+                <button class="btn btn-primary mt-3" type="submit">Create room</button>
+            </form>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <h5>Join with a code</h5>
+            <form class="d-flex gap-2" method="post" action="/rooms/join" asp-antiforgery="true">
+                <input class="form-control text-uppercase" name="code" maxlength="6" placeholder="ABC123" required />
+                <button class="btn btn-success" type="submit">Join</button>
+            </form>
+        </div>
+    </div>
+</div>

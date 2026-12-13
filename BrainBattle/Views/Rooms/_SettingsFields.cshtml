@@ -1,0 +1,40 @@
+@* F4 (Abrar): room settings fields, shared by "Create a room" and the host's lobby form. *@
+@model RoomSettingsFieldsModel
+<div class="row g-2">
+    <div class="col-md-6">
+        <label class="form-label small">Category</label>
+        <select class="form-select" name="Category">
+            <option value="">Mixed</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.Id" selected="@(c.Id == Model.Form.Category)">@c.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label small">Difficulty</label>
+        <select class="form-select" name="Difficulty">
+            <option value="" selected="@(Model.Form.Difficulty == "")">Any</option>
+            <option value="easy" selected="@(Model.Form.Difficulty == "easy")">Easy</option>
+            <option value="medium" selected="@(Model.Form.Difficulty == "medium")">Medium</option>
+            <option value="hard" selected="@(Model.Form.Difficulty == "hard")">Hard</option>
+        </select>
+    </div>
+    <div class="col-4">
+        <label class="form-label small">Questions</label>
+        <input type="number" min="3" max="20" class="form-control" name="QuestionCount" value="@Model.Form.QuestionCount" />
+    </div>
+    <div class="col-4">
+        <label class="form-label small">Seconds each</label>
+        <input type="number" min="5" max="60" class="form-control" name="QuestionTime" value="@Model.Form.QuestionTime" />
+    </div>
+    <div class="col-4">
+        <label class="form-label small">Max players</label>
+        <select class="form-select" name="MaxPlayers">
+            @for (var n = 2; n <= 4; n++)
+            {
+                <option value="@n" selected="@(n == Model.Form.MaxPlayers)">@n</option>
+            }
+        </select>
+    </div>
+</div>

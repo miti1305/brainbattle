@@ -1,0 +1,38 @@
+@* F2 (Abrar): ranked queue. The searching part is driven by wwwroot/js/ranked.js. *@
+@model RankedViewModel
+@{ ViewData["Title"] = "Ranked Battle"; }
+<div class="container py-4" style="max-width: 560px">
+    <h2>Ranked Battle</h2>
+    <div class="card card-body mb-3">
+        <div class="d-flex justify-content-between">
+            <span>Your rating</span>
+            <strong>@Model.Rating.Rating <span class="badge bg-dark">@Model.Rating.Tier</span></strong>
+        </div>
+        <small class="text-muted">@Model.Rating.Wins wins · @Model.Rating.Losses losses · @Model.Rating.Draws draws</small>
+    </div>
+    <div id="ranked-message" class="alert alert-warning d-none"></div>
+
+    <div id="ranked-idle" class="@(Model.InQueue ? "d-none" : "")">
+        <label class="form-label" for="ranked-category">Category</label>
+        <select class="form-select mb-3" id="ranked-category">
+            <option value="">Any category</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.Id">@c.Name</option>
+            }
+        </select>
+        <button class="btn btn-primary w-100" id="ranked-join" type="button">Find opponent</button>
+    </div>
+
+    <div id="ranked-searching" class="card card-body text-center @(Model.InQueue ? "" : "d-none")">
+        <div class="spinner-border mx-auto mb-3"></div>
+        <h5>Searching for an opponent...</h5>
+        <p class="mb-1">Waiting <span id="ranked-waited">@Model.WaitedSeconds</span>s</p>
+        <p class="text-muted small">Looking for players within ±<span id="ranked-range">100</span> rating</p>
+        <button class="btn btn-outline-danger" id="ranked-leave" type="button">Cancel</button>
+    </div>
+</div>
+@Html.JsonData("page-data", new { inQueue = Model.InQueue, waitedSeconds = Model.WaitedSeconds, rangeStep = Model.RangeStep })
+@section Scripts {
+    <script src="~/js/ranked.js" asp-append-version="true"></script>
+}

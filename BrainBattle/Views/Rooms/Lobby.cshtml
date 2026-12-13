@@ -1,0 +1,83 @@
+@* F4 (Abrar): room lobby. wwwroot/js/lobby.js reloads the page on lobby:update and
+   sends everyone to the battle on lobby:started. *@
+@model LobbyViewModel
+@{
+    ViewData["Title"] = "Room " + Model.Room.Code;
+    var room = Model.Room;
+    var s = room.Settings;
+}
+<div class="container py-4" style="max-width: 720px">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Room <span class="font-monospace">@room.Code</span></h2>
+        <button class="btn btn-sm btn-outline-secondary" type="button" id="copy-code">Copy code</button>
+    </div>
+    @if (room.Status == "playing" && room.Match != null)
+    {
+        <div class="alert alert-info">A game is in progress. <a href="/battle/@room.Match">Open it</a></div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h6>Settings</h6>
+            @if (Model.IsHost && room.Status == "open")
+            {
+                <form method="post" action="/rooms/@room.Code/settings" asp-antiforgery="true">
+                    <partial name="_SettingsFields.cshtml" model="new RoomSettingsFieldsModel(Model.Form, Model.Categories)" />
+                    <button class="btn btn-sm btn-primary mt-2" type="submit">Save settings</button>
+                </form>
+            }
+            else
+            {
+                <p class="mb-0 text-muted">
+                    @(Model.CategoryName ?? "Mixed") · @(string.IsNullOrEmpty(s.Difficulty) ? "any difficulty" : s.Difficulty) · @s.QuestionCount questions · @(s.QuestionTime)s each
+                </p>
+            }
+        </div>
+    </div>
+
+    <h6>Players (@room.Players.Count/@room.MaxPlayers)</h6>
+    <ul class="list-group mb-3">
+        @foreach (var p in room.Players)
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                <span>@p.Username @if (p.User == room.Host) { <span class="badge bg-warning text-dark">host</span> }</span>
+                @if (Model.IsHost && p.User != Model.MeId)
+                {
+                    <form method="post" action="/rooms/@room.Code/kick" asp-antiforgery="true">
+                        <input type="hidden" name="userId" value="@p.User" />
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+
+    <div class="d-flex gap-2">
+        @if (!Model.IsMember)
+        {
+            <form method="post" action="/rooms/@room.Code/join" asp-antiforgery="true">
+                <button class="btn btn-success" type="submit">Join room</button>
+            </form>
+        }
+        @if (Model.IsHost && room.Status == "open")
+        {
+            <form method="post" action="/rooms/@room.Code/start" asp-antiforgery="true">
+                <button class="btn btn-primary" type="submit" disabled="@(room.Players.Count < 2)">Start game</button>
+            </form>
+        }
+        @if (Model.IsMember)
+        {
+            <form method="post" action="/rooms/@room.Code/leave" asp-antiforgery="true">
+                <button class="btn btn-outline-secondary" type="submit">Leave room</button>
+            </form>
+        }
+    </div>
+    @if (Model.IsHost && room.Players.Count < 2)
+    {
+        <p class="text-muted small mt-2">Share the code. You need at least 2 players to start.</p>
+    }
+</div>
+@Html.JsonData("page-data", new { code = room.Code })
+@section Scripts {
+    <script src="~/js/lobby.js" asp-append-version="true"></script>
+}

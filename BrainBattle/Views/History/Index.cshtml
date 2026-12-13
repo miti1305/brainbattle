@@ -1,0 +1,53 @@
+@* F5 (Abrar): my finished matches with filters. *@
+@model HistoryListViewModel
+@{ ViewData["Title"] = "Match History"; }
+<div class="container py-4">
+    <h2>Match History</h2>
+    <form method="get" action="/history" class="row g-2 mb-3">
+        <div class="col-md-3">
+            <select class="form-select" name="mode">
+                <option value="">All modes</option>
+                <option value="ranked" selected="@(Model.Mode == "ranked")">Ranked</option>
+                <option value="private" selected="@(Model.Mode == "private")">Private</option>
+                <option value="tournament" selected="@(Model.Mode == "tournament")">Tournament</option>
+            </select>
+        </div>
+        <div class="col-md-3"><input type="date" class="form-control" name="from" value="@Model.From" /></div>
+        <div class="col-md-3"><input type="date" class="form-control" name="to" value="@Model.To" /></div>
+        <div class="col-md-3"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+    </form>
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Date</th><th>Mode</th><th>Category</th><th>Opponents</th><th>Score</th><th>Result</th><th></th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="7" class="text-muted">No matches found.</td></tr>
+            }
+            @foreach (var m in Model.Items)
+            {
+                <tr>
+                    <td>@HtmlExtensions.Local(m.FinishedAt)</td>
+                    <td>@m.Mode</td>
+                    <td>@m.Category</td>
+                    <td>@(string.Join(", ", m.Opponents))</td>
+                    <td>@m.Score (@m.CorrectCount/@m.TotalQuestions)</td>
+                    <td>
+                        <span class="badge bg-@HistoryListViewModel.ResultColor(m.Result)">@m.Result</span>
+                        @if (m.RatingChange != null)
+                        {
+                            <small class="ms-1">@(m.RatingChange >= 0 ? "+" : "")@m.RatingChange</small>
+                        }
+                    </td>
+                    <td><a href="/history/@m.Id">Review</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="d-flex gap-2 align-items-center">
+        <a class="btn btn-sm btn-outline-secondary @(Model.Page <= 1 ? "disabled" : "")" href="@(Model.PageUrl(Model.Page - 1))">Previous</a>
+        <span>Page @Model.Page of @Model.Pages</span>
+        <a class="btn btn-sm btn-outline-secondary @(Model.Page >= Model.Pages ? "disabled" : "")" href="@(Model.PageUrl(Model.Page + 1))">Next</a>
+    </div>
+</div>

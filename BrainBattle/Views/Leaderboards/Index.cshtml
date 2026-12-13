@@ -1,0 +1,65 @@
+@* F3 (Abrar): global, weekly, per-category and friends leaderboards. *@
+@model LeaderboardViewModel
+@{ ViewData["Title"] = "Leaderboards"; }
+<div class="container py-4">
+    <h2>Leaderboards</h2>
+    <ul class="nav nav-tabs mb-3">
+        @foreach (var tab in LeaderboardViewModel.Tabs)
+        {
+            <li class="nav-item">
+                <a class="nav-link @(Model.Type == tab.Key ? "active" : "")" href="/leaderboards?type=@tab.Key">@tab.Label</a>
+            </li>
+        }
+    </ul>
+    @if (Model.Type == "category")
+    {
+        <form method="get" action="/leaderboards" class="mb-3" style="max-width: 300px">
+            <input type="hidden" name="type" value="category" />
+            <select class="form-select" name="category" onchange="this.form.submit()">
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id" selected="@(c.Id == Model.Category)">@c.Name</option>
+                }
+            </select>
+        </form>
+    }
+    @if (Model.Me != null)
+    {
+        <div class="alert alert-primary py-2">
+            Your rank: <strong>#@Model.Me.Rank</strong> · @Model.ValueLabel: <strong>@Model.Me.Value</strong>
+        </div>
+    }
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Player</th>
+                @if (Model.Type != "category")
+                {
+                    <th>Tier</th>
+                }
+                <th>Wins</th>
+                <th class="text-end">@Model.ValueLabel</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Entries.Count == 0)
+            {
+                <tr><td colspan="5" class="text-muted">No players yet.</td></tr>
+            }
+            @foreach (var e in Model.Entries)
+            {
+                <tr class="@(Model.Me != null && Model.Me.UserId == e.UserId ? "table-primary" : "")">
+                    <td>@e.Rank</td>
+                    <td>@e.Username</td>
+                    @if (Model.Type != "category")
+                    {
+                        <td><span class="badge bg-dark">@e.Tier</span></td>
+                    }
+                    <td>@e.Wins</td>
+                    <td class="text-end fw-bold">@e.Value</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

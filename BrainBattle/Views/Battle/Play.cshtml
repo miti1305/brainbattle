@@ -1,0 +1,13 @@
+@* F1 (Abrar): live battle screen. Everything inside #battle is drawn by wwwroot/js/battle.js
+   from the SignalR events battle:state, battle:question, battle:reveal, battle:finished ... *@
+@model BattlePlayViewModel
+@{ ViewData["Title"] = "Battle"; }
+<div class="container py-4">
+    <div id="battle">
+        <div class="py-5 text-center">Connecting to the match...</div>
+    </div>
+</div>
+@Html.JsonData("page-data", Model)
+@section Scripts {
+    <script src="~/js/battle.js" asp-append-version="true"></script>
+}
