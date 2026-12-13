@@ -1,0 +1,98 @@
+@* F8 (Farin): my quizzes + browse published quizzes. *@
+@model QuizListViewModel
+@{ ViewData["Title"] = "Quizzes"; }
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Quizzes</h2>
+        <a class="btn btn-primary" href="/my-quizzes/new">Create quiz</a>
+    </div>
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item"><a class="nav-link @(Model.Tab == "mine" ? "active" : "")" href="/my-quizzes?tab=mine">My quizzes</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.Tab == "browse" ? "active" : "")" href="/my-quizzes?tab=browse">Browse</a></li>
+    </ul>
+
+    @if (Model.Tab == "mine")
+    {
+        <table class="table align-middle">
+            <thead><tr><th>Title</th><th>Category</th><th>Questions</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @if (Model.Mine.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-muted">You have not created any quizzes yet.</td></tr>
+                }
+                @foreach (var q in Model.Mine)
+                {
+                    <tr>
+                        <td><a href="/my-quizzes/view/@q.Id">@q.Title</a></td>
+                        <td>@q.CategoryName</td>
+                        <td>@q.QuestionCount</td>
+                        <td>
+                            <span class="badge bg-@(q.Status == "published" ? "success" : "secondary")">@q.Status</span>
+                            @if (q.IsOfficial)
+                            {
+                                <span class="badge bg-primary ms-1">official</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary me-1" href="/my-quizzes/@q.Id/edit">Edit</a>
+                            <form method="post" action="/my-quizzes/@q.Id/delete" asp-antiforgery="true" class="d-inline" data-confirm="Delete this quiz?">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <form method="get" action="/my-quizzes" class="row g-2 mb-3">
+            <input type="hidden" name="tab" value="browse" />
+            <div class="col-md-5"><input class="form-control" name="q" placeholder="Search by title" value="@Model.Q" /></div>
+            <div class="col-md-3">
+                <select class="form-select" name="category">
+                    <option value="">All categories</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id" selected="@(c.Id == Model.Category)">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="difficulty">
+                    <option value="">Any difficulty</option>
+                    <option value="easy" selected="@(Model.Difficulty == "easy")">Easy</option>
+                    <option value="medium" selected="@(Model.Difficulty == "medium")">Medium</option>
+                    <option value="hard" selected="@(Model.Difficulty == "hard")">Hard</option>
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Search</button></div>
+        </form>
+        if (Model.Browse.Count == 0)
+        {
+            <p class="text-muted">No published quizzes found.</p>
+        }
+        <div class="list-group">
+            @foreach (var q in Model.Browse)
+            {
+                <a href="/my-quizzes/view/@q.Id" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between">
+                        <strong>@q.Title</strong>
+                        <span>
+                            @if (q.IsFeatured)
+                            {
+                                <span class="badge bg-warning text-dark me-1">featured</span>
+                            }
+                            @if (q.IsOfficial)
+                            {
+                                <span class="badge bg-primary me-1">official</span>
+                            }
+                            <span class="badge bg-light text-dark">@q.Difficulty</span>
+                        </span>
+                    </div>
+                    <small class="text-muted">@q.CategoryName · @q.QuestionCount questions · by @q.AuthorName · played @(q.PlayCount)×</small>
+                </a>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,93 @@
+@* F10 (Farin): review published quizzes, approve them into the official bank, feature them. *@
+@model QuestionBankViewModel
+@{ ViewData["Title"] = "Question bank"; }
+<div class="container py-4">
+    <partial name="_Tabs.cshtml" model="@("bank")" />
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <form method="get" action="/admin/content" class="d-flex gap-2 mb-2">
+                <select class="form-select" style="max-width: 220px" name="filter" onchange="this.form.submit()">
+                    @foreach (var f in QuestionBankViewModel.Filters)
+                    {
+                        <option value="@f.Key" selected="@(Model.Filter == f.Key)">@f.Label</option>
+                    }
+                </select>
+                <input class="form-control" name="q" placeholder="Search title" value="@Model.Q" />
+                <button class="btn btn-outline-primary" type="submit">Search</button>
+            </form>
+            <div class="list-group">
+                @if (Model.Quizzes.Count == 0)
+                {
+                    <div class="list-group-item text-muted">Nothing here.</div>
+                }
+                @foreach (var x in Model.Quizzes)
+                {
+                    <a href="@(Model.Url(x.Id))" class="list-group-item list-group-item-action @(Model.Review?.Id == x.Id ? "active" : "")">
+                        <div class="d-flex justify-content-between">
+                            <strong>@x.Title</strong>
+                            <span>@(x.IsOfficial ? "✔ official " : "")@(x.IsFeatured ? "★" : "")</span>
+                        </div>
+                        <small>@x.CategoryName · @x.QuestionCount questions · by @x.AuthorName</small>
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+            @if (Model.Review == null)
+            {
+                <p class="text-muted">Select a quiz to review it.</p>
+            }
+            else
+            {
+                var quiz = Model.Review;
+                <div class="card">
+                    <div class="card-body">
+                        <h5>@quiz.Title</h5>
+                        <p class="small text-muted">@Model.ReviewInfo.CategoryName · @quiz.Difficulty · by @Model.ReviewInfo.AuthorName</p>
+                        @if (Model.Problems.Count > 0)
+                        {
+                            <ul class="alert alert-warning small ps-4">
+                                @foreach (var p in Model.Problems)
+                                {
+                                    <li>@p</li>
+                                }
+                            </ul>
+                        }
+                        <div class="d-flex gap-2 mb-3 flex-wrap">
+                            @if (!quiz.IsOfficial)
+                            {
+                                <form method="post" action="/admin/content/quizzes/@quiz.Id/approve" asp-antiforgery="true">
+                                    <button class="btn btn-success btn-sm" type="submit">Approve into official bank</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form method="post" action="/admin/content/quizzes/@quiz.Id/revoke" asp-antiforgery="true">
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">Remove from official bank</button>
+                                </form>
+                            }
+                            <form method="post" action="/admin/content/quizzes/@quiz.Id/feature" asp-antiforgery="true">
+                                <input type="hidden" name="featured" value="@(quiz.IsFeatured ? "false" : "true")" />
+                                <button class="btn btn-outline-warning btn-sm" type="submit">@(quiz.IsFeatured ? "Unfeature" : "Feature")</button>
+                            </form>
+                        </div>
+                        <ol class="small ps-3">
+                            @foreach (var qq in quiz.Questions)
+                            {
+                                <li class="mb-2">
+                                    @qq.Text
+                                    <div>
+                                        @for (var j = 0; j < qq.Options.Count; j++)
+                                        {
+                                            <span class="@(j == qq.CorrectIndex ? "fw-bold text-success me-2" : "me-2")">@((char)('A' + j)). @qq.Options[j]</span>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ol>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

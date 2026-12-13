@@ -1,0 +1,18 @@
+@* F6 (Farin): play one puzzle. The board is drawn by wwwroot/js/puzzle-board.js. *@
+@model PuzzlePlayViewModel
+@{ ViewData["Title"] = "Puzzle"; }
+<div class="container py-4">
+    @if (Model.IsDaily)
+    {
+        <a href="/daily">← Daily Challenge</a>
+    }
+    else
+    {
+        <a href="/puzzles">← Puzzles</a>
+    }
+    <div class="mt-3" id="puzzle-board" data-autostart="true"></div>
+</div>
+@Html.JsonData("puzzle-data", Model.Attempt)
+@section Scripts {
+    <script src="~/js/puzzle-board.js" asp-append-version="true"></script>
+}

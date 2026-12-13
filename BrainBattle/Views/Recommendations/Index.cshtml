@@ -1,0 +1,42 @@
+@* F9 (Farin): quizzes recommended from my weak categories, trending, featured and new quizzes. *@
+@model RecommendationViewModel
+@{ ViewData["Title"] = "Recommended for you"; }
+<div class="container py-4">
+    <h2>Recommended for you</h2>
+    @if (!Model.HasHistory)
+    {
+        <div class="alert alert-info">Play a few battles so we can find your weak topics. Meanwhile, here are popular quizzes.</div>
+    }
+    @if (Model.WeakCategories.Count > 0)
+    {
+        <p class="text-muted">Topics to improve: @(string.Join(", ", Model.WeakCategories.Select(c => $"{c.Name} ({c.Accuracy}%)")))</p>
+    }
+    @if (Model.Sections.Count == 0)
+    {
+        <p class="text-muted">No published quizzes yet.</p>
+    }
+    @foreach (var s in Model.Sections)
+    {
+        <div class="mb-4">
+            <h5 class="mb-0">@s.Title</h5>
+            <small class="text-muted">@s.Reason</small>
+            <div class="row g-3 mt-1">
+                @foreach (var q in s.Quizzes)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100">
+                            <div class="card-body d-flex flex-column">
+                                <h6>@q.Title</h6>
+                                <p class="small text-muted flex-grow-1">@q.CategoryName · @q.Difficulty · @q.QuestionCount questions · played @(q.PlayCount)×</p>
+                                <div class="d-flex gap-2">
+                                    <a class="btn btn-sm btn-success" href="/practice?quiz=@q.Id">Practise</a>
+                                    <a class="btn btn-sm btn-outline-secondary" href="/my-quizzes/view/@q.Id">View</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

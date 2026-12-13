@@ -1,0 +1,48 @@
+@* F8 (Farin): public view of a quiz (practise it, report a wrong question). Answers are not shown. *@
+@model QuizDetailsViewModel
+@{
+    ViewData["Title"] = Model.Quiz.Title;
+    var quiz = Model.Quiz;
+}
+<div class="container py-4" style="max-width: 800px">
+    <a href="/my-quizzes">← Quizzes</a>
+    <div class="d-flex justify-content-between align-items-start mt-2">
+        <div>
+            <h2 class="mb-0">@quiz.Title</h2>
+            <p class="text-muted">@Model.CategoryName · @quiz.Difficulty · by @Model.AuthorName
+                @if (quiz.Status != "published")
+                {
+                    <span class="badge bg-secondary ms-1">@quiz.Status</span>
+                }
+            </p>
+        </div>
+        <div class="d-flex gap-2 align-items-start">
+            @if (quiz.Status == "published")
+            {
+                <a class="btn btn-success" href="/practice?quiz=@quiz.Id">Practise this quiz</a>
+            }
+            @if (Model.CanEdit)
+            {
+                <a class="btn btn-outline-primary" href="/my-quizzes/@quiz.Id/edit">Edit</a>
+            }
+            @await Html.PartialIfExistsAsync("_ReportButton", new ReportButtonModel("quiz", quiz.Id))
+        </div>
+    </div>
+    @if (!string.IsNullOrEmpty(quiz.Description))
+    {
+        <p>@quiz.Description</p>
+    }
+    @for (var i = 0; i < quiz.Questions.Count; i++)
+    {
+        var q = quiz.Questions[i];
+        <div class="card mb-2">
+            <div class="card-body py-2 d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <strong>@("Q" + (i + 1) + ".")</strong> @q.Text
+                    <div class="small text-muted">@(string.Join(" · ", q.Options))</div>
+                </div>
+                @await Html.PartialIfExistsAsync("_ReportButton", new ReportButtonModel("question", quiz.Id, i, "Flag"))
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,16 @@
+@* F8 (Farin): quiz editor. The form is drawn and saved by wwwroot/js/quiz-editor.js
+   (questions can be added/removed without reloading); the quiz and categories come from the controller. *@
+@model QuizEditViewModel
+@{ ViewData["Title"] = Model.Quiz == null ? "New quiz" : "Edit quiz"; }
+<div class="container py-4" style="max-width: 900px">
+    <a href="/my-quizzes">← My quizzes</a>
+    <div id="quiz-editor" class="mt-2">Loading editor...</div>
+</div>
+@Html.JsonData("page-data", new
+{
+    quiz = Model.Quiz,
+    categories = Model.Categories.Select(c => new { _id = c.Id, name = c.Name }),
+})
+@section Scripts {
+    <script src="~/js/quiz-editor.js" asp-append-version="true"></script>
+}
