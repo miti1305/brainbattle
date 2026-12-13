@@ -1,0 +1,72 @@
+@* F11 (Mim): all tournaments + create a tournament. *@
+@model TournamentsIndexViewModel
+@{ ViewData["Title"] = "Tournaments"; }
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Tournaments</h2>
+        <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#create-tournament">Create tournament</button>
+    </div>
+    <div class="collapse mb-4" id="create-tournament">
+        <form class="card card-body" method="post" action="/tournaments" asp-antiforgery="true">
+            <div class="row g-2">
+                <div class="col-md-6"><input class="form-control" name="name" placeholder="Name" maxlength="60" required /></div>
+                <div class="col-md-6">
+                    <select class="form-select" name="format">
+                        <option value="single">Single elimination</option>
+                        <option value="roundrobin">Round robin</option>
+                    </select>
+                </div>
+                <div class="col-12"><textarea class="form-control" name="description" placeholder="Description"></textarea></div>
+                <div class="col-md-4">
+                    <label class="form-label small">Category</label>
+                    <select class="form-select" name="category">
+                        <option value="">Mixed</option>
+                        @foreach (var c in Model.Categories)
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Max players</label>
+                    <input type="number" min="2" max="32" class="form-control" name="maxPlayers" value="8" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Registration closes</label>
+                    <input type="datetime-local" class="form-control" name="regDeadline" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Hours to play each match</label>
+                    <input type="number" min="1" max="168" class="form-control" name="matchDeadlineHours" value="24" />
+                </div>
+            </div>
+            <button class="btn btn-success mt-3" type="submit">Create</button>
+        </form>
+    </div>
+    <div class="row g-3">
+        @if (Model.Items.Count == 0)
+        {
+            <p class="text-muted">No tournaments yet.</p>
+        }
+        @foreach (var item in Model.Items)
+        {
+            var t = item.Tournament;
+            <div class="col-md-6 col-lg-4">
+                <a href="/tournaments/@t.Id" class="text-decoration-none text-dark">
+                    <div class="card h-100 feature-card shadow-sm">
+                        <div class="card-body">
+                            <span class="badge bg-@TournamentText.StatusColor(t.Status) mb-2">@t.Status</span>
+                            <h5>@t.Name</h5>
+                            <p class="small text-muted mb-1">@TournamentText.FormatName(t.Format) · @(item.CategoryName ?? "Mixed")</p>
+                            <p class="small mb-0">@t.Participants.Count/@t.MaxPlayers players · by @item.OrganizerName</p>
+                            @if (item.ChampionName != null)
+                            {
+                                <p class="small mb-0 mt-1">🏆 @item.ChampionName</p>
+                            }
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</div>

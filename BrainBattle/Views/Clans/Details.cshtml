@@ -1,0 +1,114 @@
+@* F13 (Mim): one clan - members leaderboard, roles and group challenges. *@
+@model ClanDetailsViewModel
+@{
+    ViewData["Title"] = Model.Clan.Name;
+    var clan = Model.Clan;
+}
+<div class="container py-4">
+    <a href="/clans">← All clans</a>
+    <div class="d-flex justify-content-between align-items-start mt-2">
+        <div>
+            <h2 class="mb-0">@clan.Name</h2>
+            <p class="text-muted">@clan.Description</p>
+        </div>
+        <div class="text-end">
+            <div class="fs-4 fw-bold">@Model.Score</div>
+            <small class="text-muted">clan score</small>
+        </div>
+    </div>
+    <div class="mb-3">
+        @if (Model.MyRole == null)
+        {
+            <form method="post" action="/clans/@clan.Id/join" asp-antiforgery="true">
+                <button class="btn btn-success" type="submit">Join (@clan.Members.Count/@clan.MemberCap)</button>
+            </form>
+        }
+        else
+        {
+            <form method="post" action="/clans/@clan.Id/leave" asp-antiforgery="true" data-confirm="Leave this clan?">
+                <button class="btn btn-outline-secondary" type="submit">Leave clan</button>
+            </form>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <h5>Members</h5>
+            <table class="table align-middle">
+                <thead><tr><th>#</th><th>Member</th><th>Role</th><th>Rating</th><th>Points</th><th></th></tr></thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Leaderboard.Count; i++)
+                    {
+                        var m = Model.Leaderboard[i];
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>@m.Username</td>
+                            <td><span class="badge bg-secondary">@m.Role</span></td>
+                            <td>@m.Rating <small class="text-muted">@m.Tier</small></td>
+                            <td>@m.Points</td>
+                            <td class="text-end text-nowrap">
+                                @if (m.UserId != Model.MeId && Model.MyRole == "owner")
+                                {
+                                    <form method="post" action="/clans/@clan.Id/members/@m.UserId/role" asp-antiforgery="true" class="d-inline">
+                                        <input type="hidden" name="role" value="@(m.Role == "admin" ? "member" : "admin")" />
+                                        <button class="btn btn-sm btn-outline-primary py-0" type="submit">@(m.Role == "admin" ? "Make member" : "Make admin")</button>
+                                    </form>
+                                    <form method="post" action="/clans/@clan.Id/transfer" asp-antiforgery="true" class="d-inline" data-confirm="Make @m.Username the owner?">
+                                        <input type="hidden" name="userId" value="@m.UserId" />
+                                        <button class="btn btn-sm btn-outline-warning py-0" type="submit">Make owner</button>
+                                    </form>
+                                }
+                                @if (Model.CanRemove(m))
+                                {
+                                    <form method="post" action="/clans/@clan.Id/members/@m.UserId/remove" asp-antiforgery="true" class="d-inline">
+                                        <button class="btn btn-sm btn-outline-danger py-0 ms-1" type="submit">Remove</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="col-lg-5">
+            <h5>Group challenges</h5>
+            @if (Model.CanManage)
+            {
+                <form class="card card-body mb-3" method="post" action="/clans/@clan.Id/challenges" asp-antiforgery="true">
+                    <input class="form-control mb-2" name="title" placeholder="Title (e.g. Everyone solves 3 hard puzzles)" required />
+                    <textarea class="form-control mb-2" name="description" placeholder="Details"></textarea>
+                    <input type="date" class="form-control mb-2" name="endsAt" />
+                    <button class="btn btn-primary btn-sm" type="submit">Post challenge</button>
+                </form>
+            }
+            @if (clan.Challenges.Count == 0)
+            {
+                <p class="text-muted">No challenges yet.</p>
+            }
+            @foreach (var c in clan.Challenges)
+            {
+                <div class="card mb-2">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between">
+                            <strong>@c.Title</strong>
+                            @if (Model.CanManage)
+                            {
+                                <form method="post" action="/clans/@clan.Id/challenges/@c.Id/delete" asp-antiforgery="true">
+                                    <button class="btn btn-sm btn-link text-danger p-0" type="submit">Delete</button>
+                                </form>
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(c.Description))
+                        {
+                            <div class="small">@c.Description</div>
+                        }
+                        @if (c.EndsAt != null)
+                        {
+                            <small class="text-muted">Ends @HtmlExtensions.Local(c.EndsAt, "dd MMM yyyy")</small>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

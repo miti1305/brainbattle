@@ -1,0 +1,104 @@
+@* F14 (Mim): friends' / public feed, reactions, sharing a result and privacy settings. *@
+@model FeedViewModel
+@{ ViewData["Title"] = "Activity Feed"; }
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <h2>Activity Feed</h2>
+            <ul class="nav nav-pills mb-3">
+                <li class="nav-item"><a class="nav-link @(Model.Scope == "friends" ? "active" : "")" href="/feed?scope=friends">Friends</a></li>
+                <li class="nav-item"><a class="nav-link @(Model.Scope == "public" ? "active" : "")" href="/feed?scope=public">Everyone</a></li>
+            </ul>
+            @if (Model.Items.Count == 0)
+            {
+                <p class="text-muted">Nothing here yet. Win a battle or share a result!</p>
+            }
+            @foreach (var item in Model.Items)
+            {
+                var a = item.Activity;
+                <div class="card mb-2">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <span class="me-2">@(FeedItem.Icons.GetValueOrDefault(a.Type ?? ""))</span>
+                                <strong>@a.Username</strong> @a.Text
+                                <div class="small text-muted">@HtmlExtensions.Local(a.CreatedAt)</div>
+                            </div>
+                            @if (item.IsMine)
+                            {
+                                <form method="post" action="/feed/@a.Id/delete" asp-antiforgery="true">
+                                    <button class="btn btn-sm btn-link text-danger" type="submit">Delete</button>
+                                </form>
+                            }
+                            else
+                            {
+                                @await Html.PartialIfExistsAsync("_ReportButton", new ReportButtonModel("activity", a.Id))
+                            }
+                        </div>
+                        <div class="d-flex gap-1 mt-2 flex-wrap">
+                            @foreach (var e in FeedItem.Emojis)
+                            {
+                                var count = item.ReactionCounts.GetValueOrDefault(e);
+                                <form method="post" action="/feed/@a.Id/react" asp-antiforgery="true">
+                                    <input type="hidden" name="emoji" value="@e" />
+                                    <button class="btn btn-sm @(item.MyReaction == e ? "btn-primary" : "btn-outline-secondary") py-0" type="submit">@e @(count > 0 ? count.ToString() : "")</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="d-flex gap-2">
+                @if (Model.Page > 1)
+                {
+                    <a class="btn btn-outline-secondary" href="/feed?scope=@Model.Scope&page=@(Model.Page - 1)">Newer</a>
+                }
+                @if (Model.HasMore)
+                {
+                    <a class="btn btn-outline-primary" href="/feed?scope=@Model.Scope&page=@(Model.Page + 1)">Older posts</a>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6>Share a recent result</h6>
+                    @if (Model.Recent.Count == 0)
+                    {
+                        <p class="small text-muted mb-0">Play a battle first.</p>
+                    }
+                    @foreach (var m in Model.Recent)
+                    {
+                        <div class="d-flex justify-content-between align-items-center small mb-1">
+                            <span>@m.Result · @m.Score pts vs @(string.Join(", ", m.Opponents))</span>
+                            <form method="post" action="/feed/share" asp-antiforgery="true">
+                                <input type="hidden" name="matchId" value="@m.MatchId" />
+                                <button class="btn btn-sm btn-outline-primary py-0" type="submit">Share</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h6>Privacy</h6>
+                    <form method="post" action="/feed/settings" asp-antiforgery="true">
+                        <label class="form-label small" for="feedVisibility">Who sees my activity</label>
+                        <select class="form-select form-select-sm mb-2" id="feedVisibility" name="feedVisibility">
+                            <option value="public" selected="@(Model.Settings.FeedVisibility == "public")">Everyone</option>
+                            <option value="friends" selected="@(Model.Settings.FeedVisibility == "friends")">Friends only</option>
+                            <option value="private" selected="@(Model.Settings.FeedVisibility == "private")">Nobody (don't post my activity)</option>
+                        </select>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="pp" name="profilePrivate" value="true" checked="@Model.Settings.ProfilePrivate" />
+                            <input type="hidden" name="profilePrivate" value="false" />
+                            <label class="form-check-label small" for="pp">Hide my statistics from non-friends</label>
+                        </div>
+                        <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

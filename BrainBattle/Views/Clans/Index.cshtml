@@ -1,0 +1,39 @@
+@* F13 (Mim): my clan, create a clan, browse clans. *@
+@model ClansIndexViewModel
+@{ ViewData["Title"] = "Clans"; }
+<div class="container py-4">
+    <h2>Clans &amp; Study Groups</h2>
+    @if (Model.Mine != null)
+    {
+        <div class="alert alert-primary">Your clan: <a href="/clans/@Model.Mine.Id">@Model.Mine.Name</a></div>
+    }
+    else
+    {
+        <form class="card card-body mb-4" method="post" action="/clans" asp-antiforgery="true">
+            <h5>Create a clan</h5>
+            <div class="row g-2">
+                <div class="col-md-4"><input class="form-control" name="name" placeholder="Clan name" required minlength="3" maxlength="40" /></div>
+                <div class="col-md-6"><input class="form-control" name="description" placeholder="Description" maxlength="300" /></div>
+                <div class="col-md-2"><input type="number" min="2" max="50" class="form-control" name="memberCap" title="Member cap" value="20" /></div>
+            </div>
+            <button class="btn btn-success mt-2" type="submit">Create</button>
+        </form>
+    }
+    <form method="get" action="/clans" class="d-flex gap-2 mb-3">
+        <input class="form-control" name="q" placeholder="Search clans" value="@Model.Q" />
+        <button class="btn btn-outline-primary" type="submit">Search</button>
+    </form>
+    <div class="list-group">
+        @if (Model.Clans.Count == 0)
+        {
+            <div class="list-group-item text-muted">No clans found.</div>
+        }
+        @foreach (var c in Model.Clans)
+        {
+            <a href="/clans/@c.Id" class="list-group-item list-group-item-action d-flex justify-content-between">
+                <span><strong>@c.Name</strong> <small class="text-muted">@c.Description</small></span>
+                <span class="badge bg-secondary">@c.MemberCount/@c.MemberCap</span>
+            </a>
+        }
+    </div>
+</div>
