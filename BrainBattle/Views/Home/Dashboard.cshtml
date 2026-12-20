@@ -1,33 +1,38 @@
-@* Lists every feature grouped by owner, so the team can open each page during development. *@
+@* Dashboard: every feature the signed-in user can open, shown as a colourful card grid. *@
 @model IEnumerable<FeatureInfo>
 @{
     ViewData["Title"] = "Dashboard";
     var me = Context.CurrentUser();
-    string LevelColor(string level) => level == "Hard" ? "danger" : level == "Medium" ? "warning" : "success";
+    var visible = Model.Where(x => FeatureCatalog.Allowed(x, me.Role)).ToList();
+    string[] gradients =
+    {
+        "linear-gradient(135deg,#ff4fa3,#ff8a5b)",
+        "linear-gradient(135deg,#5b2bd6,#2de2e6)",
+        "linear-gradient(135deg,#2fd17a,#2de2e6)",
+        "linear-gradient(135deg,#ffd23f,#ff8a5b)",
+        "linear-gradient(135deg,#8a3ffc,#ff4fa3)",
+        "linear-gradient(135deg,#2de2e6,#5b2bd6)"
+    };
 }
 <div class="container py-4">
-    <h2 class="mb-1">Welcome, @me.Username</h2>
-    <p class="text-muted">Pick a feature to open it.</p>
-    @foreach (var member in FeatureCatalog.Members)
-    {
-        <div class="mb-4">
-            <h5 class="border-bottom pb-1">@member</h5>
-            <div class="row g-3">
-                @foreach (var f in Model.Where(x => x.Owner == member && FeatureCatalog.Allowed(x, me.Role)))
-                {
-                    <div class="col-md-6 col-lg-4">
-                        <a href="@f.Path" class="text-decoration-none">
-                            <div class="card feature-card h-100 shadow-sm">
-                                <div class="card-body">
-                                    <span class="badge bg-secondary me-2">@f.Id</span>
-                                    <span class="badge bg-@LevelColor(f.Level)">@f.Level</span>
-                                    <h6 class="mt-2 mb-0 text-dark">@f.Name</h6>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                }
-            </div>
-        </div>
-    }
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Welcome, @me.Username 🎉</h2>
+        <p class="text-muted mb-0">Pick a game and start playing.</p>
+    </div>
+
+    <div class="bb-masonry">
+        @for (int i = 0; i < visible.Count; i++)
+        {
+            var f = visible[i];
+            <a class="bb-pin bb-h@(i % 3)" href="@f.Path">
+                <div class="bb-art" style="background: @gradients[i % gradients.Length];">
+                    <span class="bb-badge">@f.Id</span>
+                </div>
+                <div class="bb-body">
+                    <h6 class="fw-bold mb-3">@f.Name</h6>
+                    <span class="btn btn-primary btn-sm">Open</span>
+                </div>
+            </a>
+        }
+    </div>
 </div>
