@@ -7,7 +7,7 @@ body { background: #f5f7fb; }
 .bb-pre { white-space: pre-wrap; }
 .min-w-0 { min-width: 0; }
 
-/* Puzzle boards (F6/F7 Farin) */
+/* Puzzle boards (F6/F7) */
 .puzzle-grid { display: inline-grid; gap: 0; border: 2px solid #333; background: #fff; user-select: none; }
 .puzzle-cell { width: 38px; height: 38px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center;
   font-weight: 600; font-size: 1.1rem; text-transform: uppercase; }
@@ -24,3 +24,124 @@ body { background: #f5f7fb; }
 .sudoku .puzzle-cell.box-right { border-right: 2px solid #333; }
 .sudoku .puzzle-cell.box-bottom { border-bottom: 2px solid #333; }
 .wordsearch .puzzle-cell { cursor: pointer; }
+/* BrainBattle fun theme for a Bootstrap 5 site.
+   Colour and look only. No element resets, no layout changes,
+   and nothing inside the puzzle board (.puzzle-*) or the battle screen (#battle). */
+
+:root {
+  --bb-purple: #5b2bd6;
+  --bb-pink: #ff4fa3;
+  --bb-yellow: #ffd23f;
+  --bb-cyan: #2de2e6;
+  --bb-ink: #22163f;
+}
+
+/* Page background: soft gradient instead of flat grey (loaded after site.css, so it wins) */
+body {
+  background:
+    radial-gradient(circle at 8% 4%, rgba(255, 79, 163, 0.18), transparent 35%),
+    radial-gradient(circle at 92% 10%, rgba(45, 226, 230, 0.20), transparent 35%),
+    linear-gradient(160deg, #f3edff 0%, #eaf7ff 100%);
+  background-attachment: fixed;
+  color: var(--bb-ink);
+}
+
+/* Navbar: purple gradient with a chunky bottom edge */
+.navbar.bg-dark {
+  background: linear-gradient(90deg, var(--bb-purple), #8a3ffc) !important;
+  box-shadow: 0 4px 0 var(--bb-pink);
+}
+.navbar-brand {
+  font-size: 1.4rem;
+  letter-spacing: 0.5px;
+  color: var(--bb-yellow) !important;
+  text-shadow: 2px 2px 0 var(--bb-pink);
+}
+.navbar .nav-link.active { color: var(--bb-yellow) !important; }
+
+/* Buttons: rounder and bouncier, same Bootstrap classes */
+.btn {
+  border-radius: 999px;
+  font-weight: 700;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background-color: var(--bb-purple);
+  border-color: var(--bb-purple);
+  box-shadow: 0 4px 0 #3a1a8f;
+}
+.btn-primary:hover {
+  background-color: #6a3be0;
+  border-color: #6a3be0;
+}
+.btn-warning {
+  background-color: var(--bb-yellow);
+  border-color: var(--bb-yellow);
+  color: var(--bb-ink);
+  box-shadow: 0 4px 0 #c99a00;
+}
+.btn-success {
+  background-color: #2fd17a;
+  border-color: #2fd17a;
+  box-shadow: 0 4px 0 #1b9a57;
+}
+
+/* Cards: rounder, lightly shadowed */
+.card {
+  border: none;
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(34, 22, 63, 0.12);
+}
+
+/* Alerts: softer corners */
+.alert { border-radius: 14px; border: none; font-weight: 600; }
+
+/* ---------- Dashboard card grid (Pinterest-style masonry) ---------- */
+.bb-masonry { column-count: 4; column-gap: 18px; }
+@media (max-width: 1100px) { .bb-masonry { column-count: 3; } }
+@media (max-width: 760px)  { .bb-masonry { column-count: 2; } }
+@media (max-width: 480px)  { .bb-masonry { column-count: 1; } }
+
+.bb-pin {
+  display: block;
+  break-inside: avoid;
+  margin-bottom: 18px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(34, 22, 63, 0.14);
+  color: var(--bb-ink);
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+.bb-pin:hover { transform: translateY(-4px); color: var(--bb-ink); }
+
+.bb-art {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px;
+  min-height: 150px;
+  background: linear-gradient(135deg, var(--bb-pink), #ff8a5b);
+}
+/* Vary the card heights so the grid looks like a pinboard */
+.bb-h0 .bb-art { min-height: 200px; }
+.bb-h1 .bb-art { min-height: 140px; }
+.bb-h2 .bb-art { min-height: 175px; }
+
+.bb-badge {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--bb-ink);
+  font-weight: 900;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  padding: 4px 11px;
+}
+.bb-body { padding: 14px 16px 18px; }
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .bb-pin { transition: none !important; }
+}
