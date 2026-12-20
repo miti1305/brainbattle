@@ -1,4 +1,5 @@
-@* Dashboard: every feature the signed-in user can open, shown as a colourful card grid. *@
+@* Dashboard: every feature the signed-in user can open, shown as a colourful card grid.
+   Titles, F-numbers and Open buttons use a pixel font; the navbar uses a rounded font. *@
 @model IEnumerable<FeatureInfo>
 @{
     ViewData["Title"] = "Dashboard";
@@ -14,10 +15,69 @@
         "linear-gradient(135deg,#2de2e6,#5b2bd6)"
     };
 }
+
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+    /* Navbar: rounded, playful font */
+    .navbar, .navbar * {
+        font-family: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+    }
+    .navbar .nav-link { font-weight: 600; font-size: 1.05rem; }
+    .navbar-brand { font-weight: 700; font-size: 1.6rem; }
+
+    .bb-font { font-family: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif; }
+    .bb-title-page {
+        font-family: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+        font-weight: 700;
+    }
+
+    /* Thin black outline around each card */
+    .bb-pin { border: 2px solid #000; }
+
+    .bb-art {
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: stretch;
+        padding: 16px 16px 14px;
+    }
+    .bb-art .bb-badge {
+        align-self: flex-start;
+        font-family: 'Silkscreen', 'Courier New', monospace;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #000;
+        border: 2px solid #000;
+        border-radius: 6px;
+        padding: 2px 8px;
+    }
+    .bb-art-title {
+        font-family: 'Silkscreen', 'Courier New', monospace;
+        font-weight: 700;
+        font-size: 1.05rem;
+        line-height: 1.55;
+        color: #ffffff;
+        margin: auto 0 0 0;
+        -webkit-text-stroke: 1.5px #000;
+        paint-order: stroke fill;
+        text-shadow: 3px 3px 0 #000;
+        letter-spacing: 0.5px;
+    }
+
+    .bb-body { padding: 8px 14px 10px; }
+    .bb-body .btn {
+        font-family: 'Silkscreen', 'Courier New', monospace;
+        font-weight: 700;
+        font-size: 0.7rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 8px 14px;
+    }
+</style>
+
 <div class="container py-4">
     <div class="text-center mb-4">
-        <h2 class="fw-bold">Welcome, @me.Username 🎉</h2>
-        <p class="text-muted mb-0">Pick a game and start playing.</p>
+        <h2 class="bb-title-page">Welcome, @me.Username 🎉</h2>
+        <p class="text-muted mb-0 bb-font">Pick a game and start playing.</p>
     </div>
 
     <div class="bb-masonry">
@@ -27,9 +87,9 @@
             <a class="bb-pin bb-h@(i % 3)" href="@f.Path">
                 <div class="bb-art" style="background: @gradients[i % gradients.Length];">
                     <span class="bb-badge">@f.Id</span>
+                    <h5 class="bb-art-title">@f.Name</h5>
                 </div>
                 <div class="bb-body">
-                    <h6 class="fw-bold mb-3">@f.Name</h6>
                     <span class="btn btn-primary btn-sm">Open</span>
                 </div>
             </a>
