@@ -34,41 +34,6 @@ brainbattle/
 ├── BrainBattle.Tests/           xUnit unit tests
 ├── docs/FEATURES.md             Who owns which feature and files
 └── CONTRIBUTING.md              Git rules for the team
-```
-
-## Setup (every member, once)
-
-Install: **.NET 10 SDK**, **VS Code** with the **C# Dev Kit** extension, and **Git**.
-
-```bash
-git clone https://github.com/miti1305/brainbattle.git
-cd brainbattle/BrainBattle
-copy .env.example .env        # Windows
-# cp .env.example .env        # macOS
-```
-
-Open `BrainBattle/.env` and paste the real `MONGODB_URI` (get it **privately** from Moontaha; it is the same database as before).
-
-## Run
-
-```bash
-cd BrainBattle
-dotnet run
-```
-
-Open **http://localhost:5050**. Stop with `Ctrl + C`.
-
-- `dotnet run -- seed` creates the default categories, the admin account and sample quizzes. It is safe to run again (nothing is duplicated).
-- Old accounts from the previous version still work (same database, same passwords).
-- Pages of features that are not added yet show **"Coming soon"**.
-
-## Tests
-
-From the repo root:
-
-```bash
-dotnet test
-```
 
 ## Real-time pages
 
